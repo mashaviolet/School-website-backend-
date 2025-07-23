@@ -38,3 +38,30 @@ def get_gallery():
         ]), HTTP_200_OK
     except Exception as e:
         return jsonify({'error': str(e)}), HTTP_500_INTERNAL_SERVER_ERROR
+
+
+@gallery_bp.route('/update/<int:gallery_id>', methods=['PUT'])
+def update_gallery(gallery_id):
+    gallery = Gallery.query.get_or_404(gallery_id)
+    data = request.json or {}
+
+    gallery.title = data.get('title', gallery.title)
+    gallery.image_url = data.get('image_url', gallery.image_url)
+
+    try:
+        db.session.commit()
+        return jsonify({'message': 'Gallery item updated successfully'}), HTTP_200_OK
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), HTTP_500_INTERNAL_SERVER_ERROR
+
+@gallery_bp.route('/delete/<int:gallery_id>', methods=['DELETE'])
+def delete_gallery(gallery_id):
+    gallery = Gallery.query.get_or_404(gallery_id)
+    try:
+        db.session.delete(gallery)
+        db.session.commit()
+        return jsonify({'message': 'Gallery item deleted successfully'}), HTTP_200_OK
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), HTTP_500_INTERNAL_SERVER_ERROR

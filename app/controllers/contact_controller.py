@@ -40,3 +40,31 @@ def get_messages():
         ]), HTTP_200_OK
     except Exception as e:
         return jsonify({'error': str(e)}), HTTP_500_INTERNAL_SERVER_ERROR
+
+@contact_bp.route('/update/<int:contact_id>', methods=['PUT'])
+def update_contact(contact_id):
+    contact = Contact.query.get_or_404(contact_id)
+    data = request.json or {}
+
+    contact.name = data.get('name', contact.name)
+    contact.email = data.get('email', contact.email)
+    contact.subject = data.get('subject', contact.subject)
+    contact.message = data.get('message', contact.message)
+
+    try:
+        db.session.commit()
+        return jsonify({'message': 'Contact message updated successfully'}), HTTP_200_OK
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), HTTP_500_INTERNAL_SERVER_ERROR
+
+@contact_bp.route('/delete/<int:contact_id>', methods=['DELETE'])
+def delete_contact(contact_id):
+    contact = Contact.query.get_or_404(contact_id)
+    try:
+        db.session.delete(contact)
+        db.session.commit()
+        return jsonify({'message': 'Contact message deleted successfully'}), HTTP_200_OK
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), HTTP_500_INTERNAL_SERVER_ERROR

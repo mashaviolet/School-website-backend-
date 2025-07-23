@@ -38,3 +38,29 @@ def get_news():
         ]), HTTP_200_OK
     except Exception as e:
         return jsonify({'error': str(e)}), HTTP_500_INTERNAL_SERVER_ERROR
+
+@news_bp.route('/update/<int:news_id>', methods=['PUT'])
+def update_news(news_id):
+    news = News.query.get_or_404(news_id)
+    data = request.json or {}
+
+    news.title = data.get('title', news.title)
+    news.content = data.get('content', news.content)
+
+    try:
+        db.session.commit()
+        return jsonify({'message': 'News updated successfully'}), HTTP_200_OK
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), HTTP_500_INTERNAL_SERVER_ERROR
+
+@news_bp.route('/delete/<int:news_id>', methods=['DELETE'])
+def delete_news(news_id):
+    news = News.query.get_or_404(news_id)
+    try:
+        db.session.delete(news)
+        db.session.commit()
+        return jsonify({'message': 'News deleted successfully'}), HTTP_200_OK
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), HTTP_500_INTERNAL_SERVER_ERROR
