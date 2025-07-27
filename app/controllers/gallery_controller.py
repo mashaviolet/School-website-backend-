@@ -40,9 +40,9 @@ def get_gallery():
         return jsonify({'error': str(e)}), HTTP_500_INTERNAL_SERVER_ERROR
 
 
-@gallery_bp.route('/update/<int:gallery_id>', methods=['PUT'])
-def update_gallery(gallery_id):
-    gallery = Gallery.query.get_or_404(gallery_id)
+@gallery_bp.route('/update/<int:id>', methods=['PUT'])
+def update_gallery(id):
+    gallery = Gallery.query.get_or_404(id)
     data = request.json or {}
 
     gallery.title = data.get('title', gallery.title)

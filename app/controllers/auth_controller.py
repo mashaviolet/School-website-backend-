@@ -35,7 +35,7 @@ def get_all_users():
     try:
         users = User.query.all()
         return jsonify([
-            {'id': u.id, 'username': u.username, 'email': u.email}
+            {'id': u.id, 'username': u.username, 'email': u.email , 'contact':u.contact}
             for u in users
         ]), HTTP_200_OK
     except Exception as e:
@@ -58,7 +58,7 @@ def delete_user(user_id):
 # update
 @auth_bp.route('/update/<int:user_id>', methods=['PUT'])
 def update_user(user_id):
-    user = User.query.get_or_404(user_id)
+    user = User.query.get_or_404(user_id) 
     data = request.json or {}
 
     user.username = data.get('username', user.username)
