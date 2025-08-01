@@ -8,14 +8,14 @@ contact_bp = Blueprint('contact', __name__, url_prefix='/api/v1/contact')
 @contact_bp.route('/', methods=['POST'])
 def create_message():
     data = request.json or {}
-    full_name = data.get('ful_name')
+    full_name = data.get('full_name')
     email = data.get('email')
     subject = data.get('subject')
     message = data.get('message')
     phone_number = data.get('phone_number')
 
     if not full_name or not email or not subject or not message or not phone_number:
-        return jsonify({'error': 'Full_ame, email, subject, phone_number and message are required'}), HTTP_400_BAD_REQUEST
+        return jsonify({'error': 'Full_name, email, subject, phone_number and message are required'}), HTTP_400_BAD_REQUEST
 
     try:
         new_message = Contact(full_name=full_name, email=email, subject=subject, message=message, phone_number=phone_number)
@@ -59,7 +59,7 @@ def update_contact(contact_id):
     contact.message = data.get('message', contact.message)
     contact.phone_number = data.get('phone_number',contact.phone_number)
 
-    
+
     try:
         db.session.commit()
         return jsonify({'message': 'Contact message updated successfully'}), HTTP_200_OK
