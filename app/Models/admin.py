@@ -1,16 +1,20 @@
 from app.extension import db
-from datetime import datetime
+from werkzeug.security import generate_password_hash, check_password_hash
+
 class Admin(db.Model):
+    __tablename__ = 'admins'
+
     id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(50), unique=True, nullable=False)
-    email = db.Column(db.String(100), unique=True, nullable=False)
-    password = db.Column(db.String(200), nullable=False)
-    contact = db.Column(db.String(150), nullable=False)
+    username = db.Column(db.String(150), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    email = db.Column(db.String(255), unique=True, nullable=False)
+    contact = db.Column(db.String(50), nullable=False)
     created_at = db.Column(db.DateTime, server_default=db.func.now())
 
-    def __init__(self, username, email, password, contact):
-        self.username = username
-        self.email = email
-        self.password = password
-        self.contact = contact
-        
+    # Set password (hashed)
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    # Check password
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
